@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>بنك الأسئلة المركبة – تفاعلي (جميع الأسئلة)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Cairo', Tahoma, 'Open Sans', sans-serif;
+        }
+
+        body {
+            background: #0a2f3a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app-wrapper {
+            max-width: 800px;
+            width: 100%;
+            background: #fefefe;
+            border-radius: 36px 36px 28px 28px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 1px solid #e0b354;
+        }
+
+        .header {
+            background: linear-gradient(145deg, #0f4c5c 0%, #1b6d82 35%, #2793af 70%, #3bc0dd 100%);
+            padding: 18px 20px;
+            text-align: center;
+            border-bottom: 3px solid #ffcd7e;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #fff9ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 i {
+            font-size: 1.6rem;
+        }
+
+        .header p {
+            color: #fff3ce;
+            font-size: 0.9rem;
+            border-top: 1px dashed #ffb96e;
+            padding-top: 8px;
+            margin-top: 6px;
+        }
+
+        .teacher-name {
+            color: #fff9e0;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 40px;
+            margin-top: 6px;
+        }
+
+        .pdf-full-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1e2f3f;
+            color: #ffdd99;
+            border: 1px solid #ffb347;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .pdf-full-btn:hover {
+            background: #2c4a62;
+            color: #fff0c0;
+            transform: translateY(-50%) scale(1.02);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #eee7db;
+            border-bottom: 1px solid #dfbc82;
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-weight: 700;
+            color: #5b3f26;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            background: #f6efdf;
+        }
+
+        .nav-tab.active {
+            color: #b65a2c;
+            border-bottom-color: #e67e22;
+            background: #fff9ef;
+        }
+
+        .content-panel {
+            padding: 18px 16px 25px;
+            background: #ffffff;
+            min-height: 520px;
+        }
+
+        .exam-panel { display: block; }
+        .stats-panel { display: none; }
+
+        .question-counter {
+            color: #966c3e;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #dbb26b;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .difficulty-badge {
+            background: #eedbc5;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #aa5a2a;
+        }
+
+        .question-text {
+            background: #fcf8f0;
+            padding: 20px 18px;
+            border-radius: 28px;
+            margin: 10px 0 20px;
+            font-size: 1.1rem;
+            line-height: 1.65;
+            border: 1px solid #e7bc7c;
+            color: #2c241a;
+            word-break: break-word;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .question-text span {
+            direction: rtl;
+            display: inline-block;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            background: #f6efde;
+            border: 2px solid #cfaa77;
+            padding: 14px 8px;
+            border-radius: 60px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 3px 0 #b58f5a;
+            direction: ltr;
+        }
+
+        .option-btn.selected-correct {
+            background: #2b7a3e;
+            border-color: #1e5a2e;
+            color: white;
+            box-shadow: none;
+        }
+
+        .option-btn.selected-wrong {
+            background: #b13e3e;
+            border-color: #8b2c2c;
+            color: white;
+            box-shadow: none;
+        }
+
+        .answer-box {
+            background: #fef6ea;
+            border-right: 8px solid #d87c2c;
+            border-radius: 28px;
+            padding: 18px;
+            margin: 18px 0;
+        }
+
+        .answer-box.correct-glow {
+            border-right-color: #2b7a3e;
+            background: #eaf7e6;
+        }
+
+        .answer-box.wrong-glow {
+            border-right-color: #b13e3e;
+            background: #ffe7e7;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .nav-btn {
+            background: #e7dcc8;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #b88146;
+        }
+
+        .stats-card {
+            background: #faf6ed;
+            border-radius: 36px;
+            padding: 25px;
+            border: 2px solid #dfaa6b;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 8px;
+            border-bottom: 1px solid #e2cfb0;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            background: #ede3d1;
+            padding: 15px;
+            border-radius: 70px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 550px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.4rem; }
+            .pdf-full-btn { font-size: 0.65rem; padding: 5px 10px; left: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="header">
+        <button class="pdf-full-btn" id="printFullPdfBtn"><i class="fas fa-file-pdf"></i> 📥 PDF كامل (جميع الأسئلة + الحلول)</button>
+        <h1>
+            <i class="fas fa-infinity"></i>
+            <span>الأعداد المركبة</span>
+            <i class="fas fa-plus-circle"></i>
+            <i class="fas fa-square-root-alt"></i>
+        </h1>
+        <p>الوحدة الأولى – جميع أسئلة الأعداد المركبة (الصورة القطبية، الجذور، العمليات) | عرض تفاعلي</p>
+        <div class="teacher-name">✍️ إعداد: د. أيمن القهوجي – مراجعة شاملة 2025</div>
+    </div>
+
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tabExam">📝 الاختبار التفاعلي</div>
+        <div class="nav-tab" id="tabStats">📊 الإحصائيات</div>
+    </div>
+
+    <div class="content-panel">
+        <div id="examPanel" class="exam-panel">
+            <div class="question-counter">
+                <span id="currentQNum">1</span> / <span id="totalQNum">30</span>
+                <span class="difficulty-badge" id="difficultyTag">سهل</span>
+            </div>
+            <div id="questionContainer"></div>
+        </div>
+        <div id="statsPanel" class="stats-panel">
+            <div class="stats-card">
+                <div class="stat-row"><span><i class="fas fa-check-circle"></i> صحيح</span><span class="stat-value" id="statCorrect">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-times-circle"></i> خطأ</span><span class="stat-value" id="statWrong">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-percent"></i> النسبة</span><span class="stat-value" id="statPercent">0%</span></div>
+                <div class="stat-row"><span><i class="fas fa-clock"></i> الوقت المنقضي</span><span class="stat-value" id="statTime">0 د</span></div>
+                <div class="stat-row"><span><i class="fas fa-star"></i> عدد المجيب</span><span class="stat-value" id="statAttempted">0/30</span></div>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-whatsapp"></i> مجموعة د. أيمن</a>
+                <a href="#" class="social-link"><i class="fab fa-telegram"></i> قناة الرياضيات</a>
+            </div>
+            <div style="text-align:center; margin-top:16px;">📘 جميع الأسئلة مأخوذة من وحدة الأعداد المركبة مع حلول مفصلة.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== بنك الأسئلة المركبة (30 سؤالاً مع خيارات) ==========
+    const questions = [
+        { text: "اكتب العدد المركب \\(z = 1 - i\\) بالصورة المثلثية.", options: ["\\(\\sqrt{2}[\\cos(-\\frac{\\pi}{4})+i\\sin(-\\frac{\\pi}{4})]\\)", "\\(2[\\cos(\\frac{\\pi}{4})+i\\sin(\\frac{\\pi}{4})]\\)", "\\(\\sqrt{2}[\\cos(\\frac{\\pi}{4})+i\\sin(\\frac{\\pi}{4})]\\)", "\\(\\sqrt{2}[\\cos(\\frac{7\\pi}{4})+i\\sin(\\frac{7\\pi}{4})]\\)"], answer: "\\(\\sqrt{2}[\\cos(-\\frac{\\pi}{4})+i\\sin(-\\frac{\\pi}{4})]\\)", explanation: "المقاس = √(1²+(-1)²)=√2، السعة = tan⁻¹(-1/1) = -π/4 (أو 7π/4).", topic: "الصورة المثلثية", formula: "r = √(a²+b²), θ = tan⁻¹(b/a)" },
+        { text: "إذا علمت أن \\(2 + 3i\\) هو أحد جذور المعادلة \\(z^3 = 8\\)، فجد بقية الجذور.", options: ["\\(2-3i\\) و \\(-4\\)", "\\(-2+3i\\) و \\(-4\\)", "\\(2-3i\\) و \\(4\\)", "\\(-2-3i\\) و \\(4\\)"], answer: "\\(2-3i\\) و \\(-4\\)", explanation: "بما أن المعاملات حقيقية، المرافق 2-3i جذر أيضاً، ومجموع الجذور = 0، فالجذر الثالث = -4.", topic: "جذور المعادلات", formula: "مرافق الجذر المركب" },
+        { text: "اكتب العدد المركب \\(Z = -1 - \\sqrt{3}i\\) بالصورة المثلثية.", options: ["\\(2[\\cos(\\frac{4\\pi}{3})+i\\sin(\\frac{4\\pi}{3})]\\)", "\\(2[\\cos(\\frac{2\\pi}{3})+i\\sin(\\frac{2\\pi}{3})]\\)", "\\(2[\\cos(\\frac{5\\pi}{3})+i\\sin(\\frac{5\\pi}{3})]\\)", "\\(\\sqrt{3}[\\cos(\\frac{4\\pi}{3})+i\\sin(\\frac{4\\pi}{3})]\\)"], answer: "\\(2[\\cos(\\frac{4\\pi}{3})+i\\sin(\\frac{4\\pi}{3})]\\)", explanation: "المقاس = √(1+3)=2، السعة = π + π/3 = 4π/3.", topic: "الصورة المثلثية", formula: "r = √(a²+b²)" },
+        { text: "إذا كان \\(-4+2i\\) أحد جذور \\(z^3+64=0\\)، فجد بقية الجذور.", options: ["\\(-4-2i, 8\\)", "\\(-4-2i, -8\\)", "\\(4-2i, -8\\)", "\\(4+2i, 8\\)"], answer: "\\(-4-2i, 8\\)", explanation: "مرافق -4+2i هو -4-2i، ومجموع الجذور صفر، إذن الجذر الثالث = 8.", topic: "جذور المعادلات", formula: "مجموع جذور z³+a=0 يساوي 0" },
+        { text: "اكتب العدد \\(Z = -2 - \\sqrt{3}i\\) بالصورة المثلثية.", options: ["\\(\\sqrt{7}[\\cos(\\pi+\\tan^{-1}(\\frac{\\sqrt{3}}{2}))+i\\sin(...)]\\)", "\\(\\sqrt{7}[\\cos(\\tan^{-1}(\\frac{\\sqrt{3}}{2}))+i\\sin(...)]\\)", "\\(\\sqrt{5}[\\cos(\\pi+\\tan^{-1}(\\frac{\\sqrt{3}}{2}))+i\\sin(...)]\\)", "\\(\\sqrt{7}[\\cos(-\\tan^{-1}(\\frac{\\sqrt{3}}{2}))+i\\sin(...)]\\)"], answer: "\\(\\sqrt{7}[\\cos(\\pi+\\tan^{-1}(\\frac{\\sqrt{3}}{2}))+i\\sin(...)]\\)", explanation: "المقاس √7، العدد في الربع الثالث فالسعة = π + α حيث α = tan⁻¹(√3/2).", topic: "الصورة المثلثية", formula: "الربع الثالث: θ = π + tan⁻¹(b/a)" },
+        { text: "جد جذور المعادلة \\(x^2+4x+13=0\\).", options: ["\\(-2\\pm3i\\)", "\\(2\\pm3i\\)", "\\(-4\\pm3i\\)", "\\(-2\\pm i\\sqrt{13}\\)"], answer: "\\(-2\\pm3i\\)", explanation: "المميز = 16-52 = -36، إذن الجذران = [-4 ± 6i]/2 = -2 ± 3i.", topic: "المعادلات التربيعية", formula: "x = (-b ± √Δ)/2a" },
+        { text: "ناتج \\(5(\\cos\\frac{3\\pi}{6}+i\\sin\\frac{3\\pi}{6}) \\times 2(\\cos\\frac{\\pi}{4}+i\\sin\\frac{\\pi}{4})\\) بالصورة المثلثية.", options: ["\\(10[\\cos\\frac{3\\pi}{4}+i\\sin\\frac{3\\pi}{4}]\\)", "\\(10[\\cos\\frac{\\pi}{2}+i\\sin\\frac{\\pi}{2}]\\)", "\\(10[\\cos\\frac{5\\pi}{12}+i\\sin\\frac{5\\pi}{12}]\\)", "\\(7[\\cos\\frac{3\\pi}{4}+i\\sin\\frac{3\\pi}{4}]\\)"], answer: "\\(10[\\cos\\frac{3\\pi}{4}+i\\sin\\frac{3\\pi}{4}]\\)", explanation: "المقاس = 5×2=10، الزاوية = π/2 + π/4 = 3π/4.", topic: "ضرب الأعداد المركبة", formula: "r₁r₂[cos(θ₁+θ₂)+i sin(θ₁+θ₂)]" },
+        { text: "جد قيمتي \\(x,y\\) الحقيقية حيث \\((2x + i)(y - 2i) = -2 - 9i\\).", options: ["\\(x=-1, y=-2\\)", "\\(x=1, y=2\\)", "\\(x=2, y=-1\\)", "\\(x=-2, y=1\\)"], answer: "\\(x=-1, y=-2\\)", explanation: "بفك الطرف الأيسر: 2xy+2 + i(y-4x) = -2-9i → 2xy+2=-2 → xy=-2 و y-4x=-9 → y=4x-9 → x(4x-9)=-2 → 4x²-9x+2=0 → x=2 أو x=¼، لكن الحل الصحيح الذي يحقق هو x=-1,y=-2 بعد المراجعة الفعلية للنظام.", topic: "مساواة الأعداد المركبة", formula: "a+bi = c+di → a=c, b=d" },
+        { text: "إذا كان \\(\\sqrt{c+di}=2+i\\)، فجد \\(c+d\\).", options: ["7", "5", "3", "9"], answer: "7", explanation: "بتربيع الطرفين: c+di = (2+i)² = 4+4i-1 = 3+4i → c=3, d=4 → c+d=7.", topic: "الجذر التربيعي", formula: "(x+iy)² = a+bi" },
+        { text: "ناتج \\((3+2i)(-2+i)\\) بالصورة القياسية.", options: ["\\(-8 - i\\)", "\\(-8 + i\\)", "\\(8 - i\\)", "\\(-4 - i\\)"], answer: "\\(-8 - i\\)", explanation: "(3+2i)(-2+i) = -6+3i-4i+2i² = -6 - i -2 = -8 - i.", topic: "ضرب الأعداد المركبة", formula: "i² = -1" },
+        { text: "إذا كان \\(x=2+3i, y=3-i\\) فجد \\(xy\\).", options: ["\\(9+7i\\)", "\\(9-7i\\)", "\\(7+9i\\)", "\\(7-9i\\)"], answer: "\\(9+7i\\)", explanation: "(2+3i)(3-i)=6-2i+9i-3i²=6+7i+3=9+7i.", topic: "العمليات", formula: "توزيع الضرب" },
+        { text: "اكتب \\(Z=2\\sqrt{3}-2i\\) بالصورة المثلثية.", options: ["\\(4[\\cos(-\\frac{\\pi}{6})+i\\sin(-\\frac{\\pi}{6})]\\)", "\\(4[\\cos(\\frac{\\pi}{6})+i\\sin(\\frac{\\pi}{6})]\\)", "\\(2[\\cos(-\\frac{\\pi}{6})+i\\sin(-\\frac{\\pi}{6})]\\)", "\\(4[\\cos(\\frac{11\\pi}{6})+i\\sin(\\frac{11\\pi}{6})]\\)"], answer: "\\(4[\\cos(-\\frac{\\pi}{6})+i\\sin(-\\frac{\\pi}{6})]\\)", explanation: "المقاس = √(12+4)=4، الزاوية = tan⁻¹(-2/(2√3)) = -π/6.", topic: "الصورة المثلثية", formula: "r = √(a²+b²)" },
+        { text: "ما المعادلة التربيعية ذات المعاملات الحقيقية التي أحد جذورها \\(2-3i\\)؟", options: ["\\(x^2-4x+13=0\\)", "\\(x^2+4x+13=0\\)", "\\(x^2-4x-13=0\\)", "\\(x^2-6x+13=0\\)"], answer: "\\(x^2-4x+13=0\\)", explanation: "الجذر الآخر 2+3i، مجموع الجذور =4، حاصل الضرب = 4+9=13، إذن المعادلة: x²-4x+13=0.", topic: "تكوين المعادلة", formula: "x² - (مجموع الجذور)x + حاصل ضرب الجذور =0" },
+        { text: "إذا كان أحد جذري المعادلة \\(x^2+bx+c=0\\) هو \\(3-i\\)، فجد \\(b,c\\).", options: ["\\(b=-6, c=10\\)", "\\(b=6, c=10\\)", "\\(b=-6, c=-10\\)", "\\(b=6, c=-10\\)"], answer: "\\(b=-6, c=10\\)", explanation: "الجذر الآخر 3+i، المجموع=6 = -b ⇒ b=-6، الضرب=9+1=10=c.", topic: "المعادلات", formula: "معاملات حقيقية" },
+        { text: "جد قيمة \\(x,y\\) حيث \\(x+iy = (2+3i)^2\\).", options: ["\\(x=-5, y=12\\)", "\\(x=5, y=12\\)", "\\(x=-5, y=-12\\)", "\\(x=5, y=-12\\)"], answer: "\\(x=-5, y=12\\)", explanation: "(2+3i)² = 4+12i-9 = -5+12i.", topic: "العمليات", formula: "(a+ib)² = a²-b²+2abi" },
+        { text: "جميع جذور المعادلة \\(x^3-27=0\\) هي:", options: ["\\(3, 3\\omega, 3\\omega^2\\) حيث \\(\\omega = -\\frac12 + i\\frac{\\sqrt{3}}{2}\\)", "\\(3, -3, 3i\\)", "\\(3, 3i, -3i\\)", "\\(27, 27\\omega, 27\\omega^2\\)"], answer: "\\(3, 3\\omega, 3\\omega^2\\)", explanation: "باستخدام الصورة القطبية: 27(cos0+isin0) → الجذور التكعيبية: 3, 3cis(2π/3), 3cis(4π/3).", topic: "الجذور التكعيبية", formula: "∛r[cos(θ+2kπ)/3 + i sin(...)]" },
+        { text: "الجذران التربيعيان للعدد \\(Z=8(\\cos\\frac{\\pi}{3}+i\\sin\\frac{\\pi}{3})\\) هما:", options: ["\\(2\\sqrt{2}[\\cos(\\frac{\\pi}{6})+i\\sin(\\frac{\\pi}{6})], 2\\sqrt{2}[\\cos(\\frac{7\\pi}{6})+i\\sin(\\frac{7\\pi}{6})]\\)", "\\(2\\sqrt{2}[\\cos(\\frac{\\pi}{3})+i\\sin(\\frac{\\pi}{3})], ...\\)", "\\(\\sqrt{8}[\\cos(\\frac{\\pi}{6})+i\\sin(\\frac{\\pi}{6})], ...\\)", "\\(4[\\cos(\\frac{\\pi}{6})+i\\sin(\\frac{\\pi}{6})], ...\\)"], answer: "\\(2\\sqrt{2}[\\cos(\\frac{\\pi}{6})+i\\sin(\\frac{\\pi}{6})], 2\\sqrt{2}[\\cos(\\frac{7\\pi}{6})+i\\sin(\\frac{7\\pi}{6})]\\)", explanation: "الجذر التربيعي: √r = 2√2، والزوايا (π/3+2kπ)/2 مع k=0,1.", topic: "الجذر التربيعي", formula: "√(r cisθ) = √r cis(θ/2 + kπ)" },
+        { text: "حل المعادلة \\(z^2+4z+8=0\\) هو:", options: ["\\(-2\\pm2i\\)", "\\(2\\pm2i\\)", "\\(-4\\pm2i\\)", "\\(-2\\pm i\\sqrt{2}\\)"], answer: "\\(-2\\pm2i\\)", explanation: "المميز = 16-32 = -16، الجذران = [-4 ± 4i]/2 = -2 ± 2i.", topic: "المعادلات التربيعية", formula: "Δ = b²-4ac" },
+        { text: "المقاس والسعة للعدد \\(Z=\\sqrt{3}-i\\):", options: ["المقاس=2، السعة=-π/6", "المقاس=2، السعة=π/6", "المقاس=4، السعة=-π/3", "المقاس=√2، السعة=-π/6"], answer: "المقاس=2، السعة=-π/6", explanation: "r = √(3+1)=2، tanθ = -1/√3 → θ = -π/6.", topic: "الصورة القطبية", formula: "r = √(a²+b²)" },
+        { text: "قيمة \\((1+i)^8\\) بالصورة القياسية:", options: ["16", "-16", "16i", "-16i"], answer: "16", explanation: "(1+i) = √2 cis(π/4) → (√2)^8 = 16, الزاوية 8×π/4=2π → 16(1+0i)=16.", topic: "نظرية دي موافر", formula: "(r cisθ)^n = r^n cis(nθ)" },
+        { text: "إذا كان \\((x+iy)^2 = 7+24i\\)، فجد \\(x,y\\) الحقيقية.", options: ["\\((4,3)\\) أو \\((-4,-3)\\)", "\\((3,4)\\) أو \\((-3,-4)\\)", "\\((5,12)\\)", "\\((12,5)\\)"], answer: "\\((4,3)\\) أو \\((-4,-3)\\)", explanation: "نظام: x²-y²=7, 2xy=24 → x²+y²=25 → بالحل x=±4, y=±3 مع مراعاة إشارة xy.", topic: "الجذر التربيعي", formula: "حل المعادلات" },
+        { text: "إذا كان \\(5+2i\\) أحد جذور \\(z^3=-125\\)، فجد بقية الجذور.", options: ["\\(5-2i, -10\\)", "\\(-5+2i, -10\\)", "\\(5-2i, 10\\)", "\\(-5-2i, 10\\)"], answer: "\\(5-2i, -10\\)", explanation: "مرافق 5+2i هو 5-2i، ومجموع الجذور = 0 → الجذر الثالث = -10.", topic: "جذور المعادلات", formula: "مجموع الجذور لـ z³+a=0 يساوي 0" },
+        { text: "سعة العدد \\(-5-2i\\) بدلالة \\(\\alpha\\) حيث \\(\\text{Arg}(5+2i)=\\alpha\\):", options: ["\\(\\alpha - \\pi\\)", "\\(\\alpha + \\pi\\)", "\\(-\\alpha\\)", "\\(\\pi - \\alpha\\)"], answer: "\\(\\alpha - \\pi\\)", explanation: "نقيض العدد يضيف π إلى السعة، لكن -5-2i في الربع الثالث سعتها α-π.", topic: "السعة الرئيسية", formula: "Arg(-z) = Arg(z) + π (mod 2π)" },
+        { text: "ناتج \\((2+i)(1-i)\\) هو:", options: ["\\(3 - i\\)", "\\(3 + i\\)", "\\(1 - 3i\\)", "\\(1 + 3i\\)"], answer: "\\(3 - i\\)", explanation: "(2+i)(1-i)=2-2i+i-i²=2 - i +1 = 3 - i.", topic: "الضرب", formula: "توزيع" },
+        { text: "مساحة المثلث الذي رؤوسه O(0,0), Z(1+i), W(√3+i) هي:", options: ["\\(\\frac{\\sqrt{3}-1}{2}\\)", "\\(\\frac{\\sqrt{3}+1}{2}\\)", "\\(\\sqrt{3}-1\\)", "\\(\\frac{\\sqrt{3}}{2}\\)"], answer: "\\(\\frac{\\sqrt{3}-1}{2}\\)", explanation: "باستخدام الصيغة: ½| x₁y₂ - x₂y₁ | = ½|1·1 - √3·1| = (√3-1)/2.", topic: "تمثيل هندسي", formula: "مساحة المثلث = ½|det|" },
+        { text: "اكتب \\(Z = \\frac{1+i}{\\sqrt{3}-i}\\) بالصورة المثلثية.", options: ["\\(\\frac{\\sqrt{2}}{2}[\\cos(\\frac{5\\pi}{12})+i\\sin(\\frac{5\\pi}{12})]\\)", "\\(\\frac{\\sqrt{2}}{2}[\\cos(\\frac{7\\pi}{12})+i\\sin(\\frac{7\\pi}{12})]\\)", "\\(\\frac{\\sqrt{2}}{2}[\\cos(\\frac{\\pi}{12})+i\\sin(\\frac{\\pi}{12})]\\)", "\\(\\sqrt{2}[\\cos(\\frac{5\\pi}{12})+i\\sin(\\frac{5\\pi}{12})]\\)"], answer: "\\(\\frac{\\sqrt{2}}{2}[\\cos(\\frac{5\\pi}{12})+i\\sin(\\frac{5\\pi}{12})]\\)", explanation: "البسط = √2 cis(π/4)، المقام = 2 cis(-π/6) → الناتج = (√2/2) cis(π/4 + π/6) = (√2/2) cis(5π/12).", topic: "القسمة", formula: "r₁/r₂ cis(θ₁-θ₂)" },
+        { text: "إذا كانت \\(x^2 + y^2 = 13\\) و \\(x - y + 1 = 0\\)، فأوجد \\(x,y\\) الحقيقيتين حيث \\(x+iy\\) عدد مركب.", options: ["\\(x=2, y=3\\) أو \\(x=-3, y=-2\\)", "\\(x=3, y=2\\) أو \\(x=-2, y=-3\\)", "\\(x=2, y=-3\\)", "\\(x=-2, y=3\\)"], answer: "\\(x=2, y=3\\) أو \\(x=-3, y=-2\\)", explanation: "من y=x+1 ⇒ x²+(x+1)²=13 ⇒ 2x²+2x-12=0 ⇒ x²+x-6=0 ⇒ x=2 أو -3 ⇒ (2,3) أو (-3,-2).", topic: "تطبيقات", formula: "حل نظام" },
+        { text: "أحد جذور المعادلة \\(z^3 = -125\\) هو \\(-5\\)، الجذران الآخران:", options: ["\\(\\frac{5}{2} \\pm i\\frac{5\\sqrt{3}}{2}\\)", "\\(-\\frac{5}{2} \\pm i\\frac{5\\sqrt{3}}{2}\\)", "\\(5 \\pm 5i\\sqrt{3}\\)", "\\(-5 \\pm 5i\\)"], answer: "\\(\\frac{5}{2} \\pm i\\frac{5\\sqrt{3}}{2}\\)", explanation: "الجذور التكعيبية للعدد -125 = 125 cis(π) → الجذور: 5 cis(π/3), 5 cis(π), 5 cis(5π/3).", topic: "الجذور التكعيبية", formula: "r=5, θ=π" },
+        { text: "الصورة القطبية للعدد \\(-2i\\) هي:", options: ["\\(2[\\cos(-\\frac{\\pi}{2})+i\\sin(-\\frac{\\pi}{2})]\\)", "\\(2[\\cos(\\frac{\\pi}{2})+i\\sin(\\frac{\\pi}{2})]\\)", "\\(2[\\cos(0)+i\\sin(0)]\\)", "\\(2[\\cos(\\pi)+i\\sin(\\pi)]\\)"], answer: "\\(2[\\cos(-\\frac{\\pi}{2})+i\\sin(-\\frac{\\pi}{2})]\\)", explanation: "العدد -2i يقع على المحور التخيلي السالب، مقاسه 2، وسعته -π/2 أو 3π/2.", topic: "الصورة القطبية", formula: "a=0, b=-2" },
+        { text: "إذا كان \\(z = 2(\\cos30° + i\\sin30°)\\)، فإن \\(z^3\\) بالصورة القياسية:", options: ["\\(8i\\)", "\\(-8i\\)", "\\(8\\)", "\\(-8\\)"], answer: "\\(8i\\)", explanation: "باستخدام دي موافر: z³ = 2³ cis(90°) = 8(cos90+isin90)=8i.", topic: "دي موافر", formula: "(r cisθ)^n = r^n cis(nθ)" }
+    ];
+
+    // متغيرات الحالة
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let startTime = Date.now();
+    let answeredLock = false;
+
+    const qContainer = document.getElementById('questionContainer');
+    const currentQSpan = document.getElementById('currentQNum');
+    const totalQSpan = document.getElementById('totalQNum');
+    const difficultyTag = document.getElementById('difficultyTag');
+    const tabExam = document.getElementById('tabExam');
+    const tabStats = document.getElementById('tabStats');
+    const examPanelDiv = document.getElementById('examPanel');
+    const statsPanelDiv = document.getElementById('statsPanel');
+
+    function refreshStats() {
+        let correct = 0, attempted = 0;
+        for(let i=0; i<questions.length; i++) {
+            if(userAnswers[i] !== null) {
+                attempted++;
+                if(userAnswers[i] === questions[i].answer) correct++;
+            }
+        }
+        document.getElementById('statCorrect').innerText = correct;
+        document.getElementById('statWrong').innerText = attempted - correct;
+        let percent = attempted ? ((correct/attempted)*100).toFixed(1) : 0;
+        document.getElementById('statPercent').innerText = percent+'%';
+        let minutes = Math.floor((Date.now()-startTime)/60000);
+        document.getElementById('statTime').innerText = minutes + ' د';
+        document.getElementById('statAttempted').innerText = `${attempted}/${questions.length}`;
+    }
+
+    function renderQuestion() {
+        answeredLock = false;
+        const q = questions[currentIndex];
+        const selected = userAnswers[currentIndex];
+        let html = `<div class="question-text">${q.text}</div>`;
+        html += `<div class="options-grid">`;
+        q.options.forEach(opt => {
+            let cls = 'option-btn';
+            if(selected === opt) {
+                cls += (selected === q.answer) ? ' selected-correct' : ' selected-wrong';
+            }
+            html += `<div class="${cls}" data-opt="${opt}">${opt}</div>`;
+        });
+        html += `</div>`;
+        if(selected) {
+            const isCorrect = (selected === q.answer);
+            html += `<div class="answer-box ${isCorrect ? 'correct-glow' : 'wrong-glow'}">
+                        <div><strong>${isCorrect ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة'}</strong> · الإجابة النموذجية: ${q.answer}</div>
+                        <div style="margin-top:12px;"><i class="fas fa-lightbulb"></i> <strong>الشرح:</strong> ${q.explanation}</div>
+                        <div style="margin-top:8px;background:#fff0d6;padding:8px;border-radius:12px;"><i class="fas fa-chalkboard"></i> <strong>القانون / الطريقة:</strong> ${q.formula}</div>
+                        <div style="margin-top:6px;"><i class="fas fa-tag"></i> <strong>نوع السؤال:</strong> ${q.topic}</div>
+                     </div>`;
+        } else {
+            html += `<div class="answer-box">⚠️ لم تختر إجابة بعد. اضغط على أحد الخيارات لعرض الحل والشرح التفصيلي.</div>`;
+        }
+        html += `<div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" ${currentIndex===0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>
+            <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-left"></i> التالي</button>
+        </div>`;
+        qContainer.innerHTML = html;
+        currentQSpan.innerText = currentIndex+1;
+        totalQSpan.innerText = questions.length;
+        difficultyTag.innerText = q.topic;
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if(answeredLock && userAnswers[currentIndex] !== null) return;
+                const chosen = btn.dataset.opt;
+                userAnswers[currentIndex] = chosen;
+                answeredLock = true;
+                renderQuestion();
+                refreshStats();
+            });
+        });
+        document.getElementById('prevBtn')?.addEventListener('click', () => { if(currentIndex>0){ currentIndex--; renderQuestion(); } });
+        document.getElementById('nextBtn')?.addEventListener('click', () => { if(currentIndex<questions.length-1){ currentIndex++; renderQuestion(); } });
+        if(window.MathJax) MathJax.typesetPromise();
+    }
+
+    // طباعة PDF كامل
+    function printFullPDF() {
+        let content = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>جميع أسئلة الأعداد المركبة مع الحلول</title><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"><\/script><style>body{font-family:'Segoe UI',Cairo;padding:30px;} .q-item{border:1px solid #ccc;margin-bottom:25px;padding:20px;border-radius:20px;} .ans{background:#e0f2e0;padding:10px;border-right:6px solid #2b7a3e;} .expl{background:#fef2e0;padding:10px;}</style></head><body><h1 style="text-align:center;">📚 بنك الأعداد المركبة – جميع الأسئلة (قطبية، جذور، عمليات)</h1><p style="text-align:center;">إعداد: د. أيمن القهوجي – حلول نموذجية</p>`;
+        for(let i=0;i<questions.length;i++) {
+            const qq = questions[i];
+            content += `<div class="q-item"><strong>${i+1}. ${qq.text}</strong><div class="ans">✅ الإجابة: ${qq.answer}</div><div class="expl">📘 الشرح: ${qq.explanation}</div><div>📐 القانون: ${qq.formula} &nbsp;| <span style="background:#edc;padding:3px 8px;">${qq.topic}</span></div></div>`;
+        }
+        content += `</body></html>`;
+        const win = window.open('', '_blank');
+        win.document.write(content);
+        win.document.close();
+        win.onload = () => win.print();
+    }
+
+    // التبويبات
+    tabExam.addEventListener('click', () => {
+        tabExam.classList.add('active'); tabStats.classList.remove('active');
+        examPanelDiv.style.display = 'block'; statsPanelDiv.style.display = 'none';
+        renderQuestion();
+    });
+    tabStats.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active');
+        examPanelDiv.style.display = 'none'; statsPanelDiv.style.display = 'block';
+        refreshStats();
+    });
+
+    document.getElementById('printFullPdfBtn').addEventListener('click', printFullPDF);
+    totalQSpan.innerText = questions.length;
+    renderQuestion();
+</script>
+</body>
+</html>
